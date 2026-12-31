@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Results — BRIEFREADY</title>
+  <meta name="description" content="Compare the original highlighted client message against editable Confirmed, Unclear, and Missing requirements in BRIEFREADY.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%279%27 fill=%27%23302238%27/%3E%3Crect x=%279%27 y=%278%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23F7DDE5%27 transform=%27rotate(-8 16 16)%27/%3E%3Crect x=%2713%27 y=%2711%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23FFFBFC%27 transform=%27rotate(5 20 19)%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-app" data-page="results">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand" aria-label="BRIEFREADY home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>BRIEFREADY</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="analyzer.html" class="nav-link">Analyzer</a>
+        <a href="results.html" class="nav-link active" aria-current="page">Results</a>
+        <a href="brief.html" class="nav-link" data-brief-link>Final Brief</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="save-status" id="results-save-state">Saved locally</span>
+        <a href="brief.html" class="btn btn-primary btn-sm" data-brief-link>Final Brief →</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-menu" class="mobile-menu" data-mobile-menu>
+    <nav class="mobile-menu-links" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="analyzer.html" class="nav-link">Analyzer</a>
+      <a href="results.html" class="nav-link active">Results</a>
+      <a href="brief.html" class="nav-link" data-brief-link>Final Brief</a>
+    </nav>
+    <div class="mobile-menu-actions">
+      <a href="brief.html" class="btn btn-primary" data-brief-link>Open Final Brief</a>
+    </div>
+  </div>
+
+  <main id="main-content" class="section-tight">
+    <div class="container">
+      <!-- Empty state when no analysis exists -->
+      <section id="results-empty" class="empty-state" hidden>
+        <h3>No analysis selected yet</h3>
+        <p>Start by pasting a client message in the analyzer to inspect highlighted findings.</p>
+        <a href="analyzer.html" class="btn btn-primary">Go to Analyzer</a>
+      </section>
+
+      <!-- Main Split Workspace -->
+      <div id="results-workspace">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow">Step 02 · Review &amp; Edit</span>
+            <h1 class="page-title" id="results-title" style="margin-top: 8px;">Analysis Results</h1>
+            <p class="page-subtitle" id="results-subtitle">Click any highlighted phrase on the left to jump to its structured card on the right.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" id="generate-questions-btn" class="btn btn-lavender">Generate Questions</button>
+            <button type="button" id="save-brief-btn" class="btn btn-secondary">Save Brief</button>
+            <a href="brief.html" class="btn btn-primary" data-brief-link>Open Final Brief →</a>
+          </div>
+        </div>
+
+        <div id="results-alert" style="margin-bottom: 18px;"></div>
+
+        <!-- Summary Strip -->
+        <section class="summary-strip" aria-label="Analysis counts">
+          <div class="summary-tile">
+            <span class="summary-tile-label">Total Items</span>
+            <strong class="summary-tile-val" id="sum-total">0</strong>
+          </div>
+          <div class="summary-tile t-confirmed">
+            <span class="summary-tile-label">Confirmed</span>
+            <strong class="summary-tile-val" id="sum-confirmed">0</strong>
+          </div>
+          <div class="summary-tile t-unclear">
+            <span class="summary-tile-label">Unclear</span>
+            <strong class="summary-tile-val" id="sum-unclear">0</strong>
+          </div>
+          <div class="summary-tile t-missing">
+            <span class="summary-tile-label">Missing</span>
+            <strong class="summary-tile-val" id="sum-missing">0</strong>
+          </div>
+        </section>
+
+        <!-- Split Layout -->
+        <div class="split-layout">
+          <!-- Left: Original Client Message with Highlighted Source Phrases -->
+          <aside class="source-pane" aria-label="Original client message">
+            <div class="pane-head">
+              <h2 class="pane-title">Original Client Message</h2>
+              <button type="button" id="copy-source-btn" class="btn btn-ghost btn-sm">Copy Text</button>
+            </div>
+            <div class="pane-body">
+              <div id="source-message-display" class="source-message-text"></div>
+            </div>
+            <div class="highlight-legend" aria-label="Highlight color key">
+              <span class="legend-item">
+                <span class="legend-swatch" style="background: var(--confirmed);" aria-hidden="true"></span>
+                Confirmed
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background: var(--unclear);" aria-hidden="true"></span>
+                Unclear
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background: var(--missing);" aria-hidden="true"></span>
+                Missing
+              </span>
+            </div>
+            <div id="missing-strip" class="missing-strip" hidden>
+              <div class="missing-strip-title">Omitted from message (Missing)</div>
+              <div id="missing-tags" class="missing-tags"></div>
+            </div>
+          </aside>
+
+          <!-- Right: Structured Editable Analysis -->
+          <section aria-label="Structured requirements analysis">
+            <div class="results-controls">
+              <div class="filter-pills" role="group" aria-label="Filter items by category">
+                <button type="button" class="filter-pill active" data-res-filter="all">All</button>
+                <button type="button" class="filter-pill" data-res-filter="confirmed">Confirmed</button>
+                <button type="button" class="filter-pill" data-res-filter="unclear">Unclear</button>
+                <button type="button" class="filter-pill" data-res-filter="missing">Missing</button>
+              </div>
+              <button type="button" id="copy-all-results-btn" class="btn btn-secondary btn-sm">Copy All</button>
+            </div>
+
+            <div id="structured-items" class="items-stack" aria-live="polite">
+              <!-- Populated by script.js -->
+            </div>
+
+            <!-- Add New Item -->
+            <div class="add-item-panel">
+              <form id="add-req-form" class="add-item-row">
+                <label for="add-req-cat" class="sr-only">Category</label>
+                <select id="add-req-cat" class="select">
+                  <option value="confirmed">Confirmed</option>
+                  <option value="unclear">Unclear</option>
+                  <option value="missing" selected>Missing</option>
+                </select>
+                <label for="add-req-title" class="sr-only">New requirement title</label>
+                <input id="add-req-title" type="text" class="input" placeholder="Add another requirement or gap…">
+                <button type="submit" class="btn btn-soft">Add Item</button>
+              </form>
+            </div>
+
+            <div class="results-bottom-cta">
+              <div>
+                <strong style="display: block; font-size: 1rem;">Ready for the client-facing brief?</strong>
+                <span class="muted" style="font-size: 0.9rem;">Compile deliverables, checklist, and prioritized questions into a printable folio.</span>
+              </div>
+              <a href="brief.html" class="btn btn-primary" data-brief-link>View Final Brief →</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">BRIEFREADY — Inline edits auto-save locally · Sync via <code class="font-mono">POST /api/save-brief</code></p>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="analyzer.html">New Analysis</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="brief.html" data-brief-link>Final Brief</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

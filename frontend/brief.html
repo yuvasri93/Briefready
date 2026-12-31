@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Brief — BRIEFREADY</title>
+  <meta name="description" content="Structured final project brief with deliverables, Confirmed/Unclear/Missing requirements, editable checklist, prioritized client questions, Copy Brief, and Print/PDF export.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%279%27 fill=%27%23302238%27/%3E%3Crect x=%279%27 y=%278%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23F7DDE5%27 transform=%27rotate(-8 16 16)%27/%3E%3Crect x=%2713%27 y=%2711%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23FFFBFC%27 transform=%27rotate(5 20 19)%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-app" data-page="brief">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand" aria-label="BRIEFREADY home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>BRIEFREADY</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="analyzer.html" class="nav-link">Analyzer</a>
+        <a href="results.html" class="nav-link">Results</a>
+        <a href="brief.html" class="nav-link active" aria-current="page">Final Brief</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="health-pill" data-api-health>
+          <span class="health-dot" aria-hidden="true"></span>
+          <span data-health-label>Checking API…</span>
+        </span>
+        <a href="analyzer.html" class="btn btn-primary btn-sm">New Analysis</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-menu" class="mobile-menu" data-mobile-menu>
+    <nav class="mobile-menu-links" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="analyzer.html" class="nav-link">Analyzer</a>
+      <a href="results.html" class="nav-link">Results</a>
+      <a href="brief.html" class="nav-link active">Final Brief</a>
+    </nav>
+  </div>
+
+  <main id="main-content" class="section-tight">
+    <div class="container">
+      <!-- Empty state -->
+      <section id="brief-empty" class="empty-state" hidden>
+        <h3>No final brief ready yet</h3>
+        <p>Analyze a client message first so BRIEFREADY can compile your structured brief.</p>
+        <a href="analyzer.html" class="btn btn-primary">Start Analyzing</a>
+      </section>
+
+      <!-- Action Toolbar (hidden when printing) -->
+      <div id="brief-toolbar" class="brief-toolbar no-print">
+        <div class="brief-toolbar-group">
+          <a href="results.html" id="back-to-results-link" class="btn btn-ghost">← Back to Results</a>
+          <button type="button" id="brief-regen-q-btn" class="btn btn-lavender btn-sm">Generate Questions</button>
+          <button type="button" id="brief-save-btn" class="btn btn-secondary btn-sm">Save Brief</button>
+        </div>
+        <div class="brief-toolbar-group">
+          <button type="button" id="copy-brief-btn" class="btn btn-secondary">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="7" y="7" width="9" height="9" rx="2"/>
+              <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+            </svg>
+            <span>Copy Brief</span>
+          </button>
+          <button type="button" id="print-brief-btn" class="btn btn-primary">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M6 7V3h8v4M5 13H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-1"/>
+              <rect x="6" y="11" width="8" height="6" rx="1"/>
+            </svg>
+            <span>Print / Export PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="brief-alert" style="margin-bottom: 18px;" class="no-print"></div>
+
+      <!-- Structured Folio Document -->
+      <article id="brief-folio" class="brief-folio" aria-label="Final structured project brief">
+        <header class="brief-folio-header">
+          <div class="brief-eyebrow-row">
+            <span class="eyebrow">BRIEFREADY · Final Project Brief</span>
+            <span class="badge badge-plum badge-no-dot">Editable Folio</span>
+          </div>
+
+          <label for="brief-title-input" class="sr-only">Project brief title</label>
+          <textarea id="brief-title-input" rows="1" class="brief-title-input" placeholder="Enter project title">Project Brief</textarea>
+
+          <label for="brief-summary-input" class="sr-only">Executive summary</label>
+          <textarea id="brief-summary-input" class="inline-edit-input brief-summary-input" rows="2" placeholder="Add a short executive summary…"></textarea>
+
+          <div class="brief-meta-grid">
+            <div class="brief-meta-box">
+              <span>Date</span>
+              <strong id="brief-meta-date">—</strong>
+            </div>
+            <div class="brief-meta-box">
+              <span>Reference ID</span>
+              <strong id="brief-meta-id" class="font-mono">—</strong>
+            </div>
+            <div class="brief-meta-box">
+              <span>Status</span>
+              <strong id="brief-meta-status">—</strong>
+            </div>
+            <div class="brief-meta-box">
+              <span>Clarity Score</span>
+              <strong id="brief-meta-score">—</strong>
+            </div>
+          </div>
+        </header>
+
+        <!-- Deliverables -->
+        <section class="brief-section" aria-labelledby="sec-deliverables">
+          <div class="brief-section-head">
+            <h2 id="sec-deliverables">Deliverables</h2>
+          </div>
+          <div id="brief-deliverables" class="deliverables-grid"></div>
+          <form id="add-deliverable-form" class="inline-add-form no-print">
+            <label for="add-deliverable-input" class="sr-only">Add deliverable</label>
+            <input id="add-deliverable-input" type="text" class="input" placeholder="Add a deliverable (e.g. Responsive landing page prototype)…">
+            <button type="submit" class="btn btn-soft">Add</button>
+          </form>
+        </section>
+
+        <!-- Confirmed / Unclear / Missing Requirements -->
+        <section class="brief-section" aria-labelledby="sec-requirements">
+          <div class="brief-section-head">
+            <h2 id="sec-requirements">Requirements Breakdown</h2>
+            <span class="muted no-print" style="font-size: 0.86rem;">Edit categories on the Results page</span>
+          </div>
+          <div id="brief-req-columns" class="req-columns"></div>
+        </section>
+
+        <!-- Editable Checklist -->
+        <section class="brief-section" aria-labelledby="sec-checklist">
+          <div class="brief-section-head">
+            <h2 id="sec-checklist">Kickoff Checklist</h2>
+            <span id="checklist-progress" class="checklist-progress">0 / 0 completed</span>
+          </div>
+          <ul id="brief-checklist" class="checklist-list"></ul>
+          <form id="add-checklist-form" class="inline-add-form no-print">
+            <label for="add-checklist-input" class="sr-only">Add checklist item</label>
+            <input id="add-checklist-input" type="text" class="input" placeholder="Add a new checklist action item…">
+            <button type="submit" class="btn btn-soft">Add Task</button>
+          </form>
+        </section>
+
+        <!-- Prioritised Client Questions -->
+        <section class="brief-section" aria-labelledby="sec-questions">
+          <div class="brief-section-head">
+            <h2 id="sec-questions">Prioritised Client Questions</h2>
+            <button type="button" id="copy-questions-btn" class="btn btn-ghost btn-sm no-print">Copy All Questions</button>
+          </div>
+          <div id="brief-questions" class="questions-list"></div>
+          <form id="add-question-form" class="inline-add-form no-print">
+            <label for="add-question-priority" class="sr-only">Priority</label>
+            <select id="add-question-priority" class="select" style="max-width: 132px;">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <label for="add-question-input" class="sr-only">Add client question</label>
+            <input id="add-question-input" type="text" class="input" placeholder="Add a question to send to the client…">
+            <button type="submit" class="btn btn-soft">Add Question</button>
+          </form>
+        </section>
+
+        <div class="print-only-meta">
+          Generated with BRIEFREADY — From Chaos to Clarity · Team Yukthi_Minds (CodeOfDuty Hackathon Round 2)
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">BRIEFREADY — Ready to copy or export as a crisp A4 PDF</p>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="results.html">Results</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="analyzer.html">Analyzer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
