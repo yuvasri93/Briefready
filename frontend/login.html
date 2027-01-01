@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Login — BRIEFREADY</title>
+  <meta name="description" content="Sign in or create a local demo account to access your BRIEFREADY workspace and saved project briefs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%279%27 fill=%27%23302238%27/%3E%3Crect x=%279%27 y=%278%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23F7DDE5%27 transform=%27rotate(-8 16 16)%27/%3E%3Crect x=%2713%27 y=%2711%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23FFFBFC%27 transform=%27rotate(5 20 19)%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-app" data-page="login">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand" aria-label="BRIEFREADY home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>BRIEFREADY</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="analyzer.html" class="nav-link">Analyzer</a>
+        <a href="results.html" class="nav-link">Results</a>
+        <a href="brief.html" class="nav-link">Final Brief</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="health-pill" data-api-health>
+          <span class="health-dot" aria-hidden="true"></span>
+          <span data-health-label>Checking API…</span>
+        </span>
+        <a href="#" class="btn btn-ghost btn-sm" data-logout-btn>Logout</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-menu" class="mobile-menu" data-mobile-menu>
+    <nav class="mobile-menu-links" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="analyzer.html" class="nav-link">Analyzer</a>
+      <a href="results.html" class="nav-link">Results</a>
+      <a href="brief.html" class="nav-link">Final Brief</a>
+    </nav>
+    <div class="mobile-menu-actions">
+      <a href="#" class="btn btn-secondary" data-logout-btn>Logout</a>
+    </div>
+  </div>
+
+  <main id="main-content" class="auth-section">
+    <div class="container">
+      <div class="auth-layout">
+        <div class="auth-editorial">
+          <span class="eyebrow">Demo Workspace Access</span>
+          <h1>Step back into calm, structured reviews.</h1>
+          <p>
+            This hackathon preview uses a local <strong>Demo Login</strong> session stored right in your browser so you can test the full workflow immediately without configuring an external identity provider.
+          </p>
+          <ul class="auth-note-list">
+            <li>
+              <span class="auth-note-dot" style="background: var(--confirmed);" aria-hidden="true"></span>
+              Keep your analyzed reviews and checklists saved locally
+            </li>
+            <li>
+              <span class="auth-note-dot" style="background: var(--unclear);" aria-hidden="true"></span>
+              No real passwords leave your browser in Demo Login mode
+            </li>
+            <li>
+              <span class="auth-note-dot" style="background: var(--missing);" aria-hidden="true"></span>
+              Sign out anytime using the Logout link below or in the navbar
+            </li>
+          </ul>
+        </div>
+
+        <section class="auth-card" aria-labelledby="auth-card-heading">
+          <div class="auth-card-top">
+            <h2 id="auth-card-heading" class="font-serif" style="font-size: 1.55rem; font-weight: 500;">Welcome</h2>
+            <span class="badge badge-demo badge-no-dot">Demo Login</span>
+          </div>
+
+          <div id="signed-in-banner" class="alert alert-info" style="margin-bottom: 16px;" hidden>
+            <div class="alert-content">
+              <div class="alert-title">Demo session active</div>
+              <p>Currently signed in as <strong id="current-session-email"></strong>.</p>
+              <div class="alert-actions">
+                <a href="dashboard.html" class="btn btn-primary btn-sm">Go to Dashboard</a>
+                <a href="#" class="btn btn-secondary btn-sm" data-logout-btn>Logout</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" role="tab" class="auth-tab active" data-auth-mode="signin" aria-selected="true" id="tab-signin">Sign In</button>
+            <button type="button" role="tab" class="auth-tab" data-auth-mode="signup" aria-selected="false" id="tab-signup">Create Account</button>
+          </div>
+
+          <div id="auth-alert" style="margin-bottom: 14px;"></div>
+
+          <form id="auth-form" class="auth-form" novalidate>
+            <div class="field" id="name-field-group" hidden>
+              <label for="auth-name" class="field-label">Full name</label>
+              <input id="auth-name" name="name" type="text" class="input" autocomplete="name" placeholder="Samvarthika C">
+              <span class="field-error" id="err-name" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="auth-email" class="field-label">Email address</label>
+              <input id="auth-email" name="email" type="email" class="input" autocomplete="email" placeholder="you@company.com" required>
+              <span class="field-error" id="err-email" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="auth-password" class="field-label">Password</label>
+              <div class="password-wrap">
+                <input id="auth-password" name="password" type="password" class="input" autocomplete="current-password" placeholder="At least 6 characters" required>
+                <button type="button" class="password-toggle" data-toggle-password="auth-password" aria-pressed="false" aria-label="Show password">Show</button>
+              </div>
+              <span class="field-error" id="err-password" aria-live="polite"></span>
+            </div>
+
+            <div class="field" id="confirm-field-group" hidden>
+              <label for="auth-confirm" class="field-label">Confirm password</label>
+              <div class="password-wrap">
+                <input id="auth-confirm" name="confirm" type="password" class="input" autocomplete="new-password" placeholder="Re-enter your password">
+                <button type="button" class="password-toggle" data-toggle-password="auth-confirm" aria-pressed="false" aria-label="Show confirm password">Show</button>
+              </div>
+              <span class="field-error" id="err-confirm" aria-live="polite"></span>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 4px;">
+              Sign In (Demo)
+            </button>
+          </form>
+
+          <div class="auth-divider">Quick access</div>
+
+          <div class="demo-credentials">
+            <div>
+              <strong>Demo account</strong><br>
+              <span class="font-mono" style="font-size: 0.78rem;">demo@briefready.app</span>
+            </div>
+            <button type="button" id="fill-demo-btn" class="btn btn-lavender btn-sm">Fill Demo Login</button>
+          </div>
+
+          <div class="auth-footer-links">
+            <a href="dashboard.html" class="text-link">Skip to Dashboard</a>
+            <a href="#" class="text-link" data-logout-btn>Logout</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">BRIEFREADY — Local Demo Login · Team Yukthi_Minds</p>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="analyzer.html">Analyzer</a>
+        <a href="#" data-logout-btn>Logout</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRIEFREADY — From Chaos to Clarity</title>
+  <meta name="description" content="Turn messy, ambiguous client messages into structured, client-ready project briefs with exact source highlights, gap checks, and prioritized follow-up questions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%279%27 fill=%27%23302238%27/%3E%3Crect x=%279%27 y=%278%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23F7DDE5%27 transform=%27rotate(-8 16 16)%27/%3E%3Crect x=%2713%27 y=%2711%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23FFFBFC%27 transform=%27rotate(5 20 19)%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="landing">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand" aria-label="BRIEFREADY home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>BRIEFREADY</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#how-it-works" class="nav-link">How it Works</a>
+        <a href="#categories" class="nav-link">Categories</a>
+        <a href="#benefits" class="nav-link">Benefits</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm" data-auth-when="out">Demo Login</a>
+        <a href="dashboard.html" class="nav-user" data-auth-when="in" style="display:none;">
+          <span class="nav-user-dot" aria-hidden="true"></span>
+          <span data-auth-name>Demo User</span>
+        </a>
+        <a href="analyzer.html" class="btn btn-primary btn-sm">Start Analyzing</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-menu" class="mobile-menu" data-mobile-menu>
+    <nav class="mobile-menu-links" aria-label="Mobile navigation">
+      <a href="#how-it-works" class="nav-link">How it Works</a>
+      <a href="#categories" class="nav-link">Categories</a>
+      <a href="#benefits" class="nav-link">Benefits</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="login.html" class="nav-link">Demo Login</a>
+    </nav>
+    <div class="mobile-menu-actions">
+      <a href="analyzer.html" class="btn btn-primary">Start Analyzing</a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero Section with Signature 3D Layered Paper Composition -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Brief Intelligence · Team Yukthi_Minds</span>
+            <h1 class="hero-title">From Chaos to <em>Clarity.</em></h1>
+            <p class="hero-lead">
+              Paste any scattered client email, chat thread, or quick voice-note transcript. BRIEFREADY separates confirmed facts from vague phrasing and missing scope — producing a structured, export-ready brief in seconds.
+            </p>
+            <div class="hero-cta">
+              <a href="analyzer.html" class="btn btn-primary btn-lg" id="hero-start-cta">
+                <span>Start Analyzing</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <a href="dashboard.html" class="btn btn-secondary btn-lg">Open Workspace</a>
+            </div>
+            <div class="hero-meta">
+              <span class="hero-meta-item">
+                <span class="hero-meta-swatch" style="background: var(--confirmed);" aria-hidden="true"></span>
+                Confirmed facts cited verbatim
+              </span>
+              <span class="hero-meta-item">
+                <span class="hero-meta-swatch" style="background: var(--unclear);" aria-hidden="true"></span>
+                Ambiguous words flagged
+              </span>
+              <span class="hero-meta-item">
+                <span class="hero-meta-swatch" style="background: var(--missing);" aria-hidden="true"></span>
+                Missing scope surfaced
+              </span>
+            </div>
+          </div>
+
+          <!-- Signature 5-Layer 3D Mouse-Parallax Paper Composition -->
+          <div class="parallax-stage" data-parallax-stage aria-label="Layered preview showing an original client chat transforming into Confirmed, Unclear, and Missing sheets and a Final Structured Brief">
+            <div class="parallax-backdrop-halo" aria-hidden="true"></div>
+
+            <div class="parallax-stack" data-parallax-stack>
+              <!-- Layer 1: Original client chat -->
+              <article class="paper-layer layer-chat" data-depth="0.22" data-z="-68" data-r="-4.5deg">
+                <div class="paper-layer-head">
+                  <span class="paper-layer-label">Original Client Chat</span>
+                  <span class="paper-layer-step">01</span>
+                </div>
+                <div class="chat-bubble">
+                  “Hey! Can we <span class="chat-mark-confirmed">build a website</span> <span class="chat-mark-unclear">quickly</span>? Something <span class="chat-mark-unclear">modern</span>.”
+                </div>
+                <div class="chat-bubble">
+                  “Just <span class="chat-mark-unclear">make it simple</span> so people like it. Let’s start soon!”
+                </div>
+              </article>
+
+              <!-- Layer 2: Confirmed sheet -->
+              <article class="paper-layer layer-confirmed" data-depth="0.45" data-z="-24" data-r="3.2deg">
+                <div class="paper-layer-head">
+                  <span class="paper-layer-label" style="color: var(--confirmed-ink);">Confirmed Sheet</span>
+                  <span class="paper-layer-step">02</span>
+                </div>
+                <ul class="paper-list">
+                  <li><span class="paper-dot confirmed" aria-hidden="true"></span>Deliverable is a website</li>
+                  <li><span class="paper-dot confirmed" aria-hidden="true"></span>New build requested from scratch</li>
+                  <li><span class="paper-dot confirmed" aria-hidden="true"></span>Low-friction UX preferred</li>
+                </ul>
+              </article>
+
+              <!-- Layer 3: Unclear sheet -->
+              <article class="paper-layer layer-unclear" data-depth="0.72" data-z="22" data-r="-2.4deg">
+                <div class="paper-layer-head">
+                  <span class="paper-layer-label" style="color: var(--unclear-ink);">Unclear Sheet</span>
+                  <span class="paper-layer-step">03</span>
+                </div>
+                <ul class="paper-list">
+                  <li><span class="paper-dot unclear" aria-hidden="true"></span>“modern” — visual style undefined</li>
+                  <li><span class="paper-dot unclear" aria-hidden="true"></span>“quickly” — no launch date</li>
+                  <li><span class="paper-dot unclear" aria-hidden="true"></span>“simple” — page scope ambiguous</li>
+                </ul>
+              </article>
+
+              <!-- Layer 4: Missing sheet -->
+              <article class="paper-layer layer-missing" data-depth="0.96" data-z="60" data-r="3.8deg">
+                <div class="paper-layer-head">
+                  <span class="paper-layer-label" style="color: var(--missing-ink);">Missing Sheet</span>
+                  <span class="paper-layer-step">04</span>
+                </div>
+                <ul class="paper-list">
+                  <li><span class="paper-dot missing" aria-hidden="true"></span>Budget range &amp; sign-off owner</li>
+                  <li><span class="paper-dot missing" aria-hidden="true"></span>Page list &amp; key features</li>
+                  <li><span class="paper-dot missing" aria-hidden="true"></span>Target audience &amp; copy assets</li>
+                </ul>
+              </article>
+
+              <!-- Layer 5: Final structured brief -->
+              <article class="paper-layer layer-brief" data-depth="1.28" data-z="104" data-r="-0.8deg">
+                <div class="paper-layer-head">
+                  <span class="paper-layer-label" style="color: var(--deep-plum);">Final Structured Brief</span>
+                  <span class="paper-layer-step">05</span>
+                </div>
+                <div class="brief-mini-title">Modern Website Project Brief</div>
+                <div class="brief-mini-grid">
+                  <div class="brief-mini-stat s-confirmed"><strong>1</strong><span>Confirmed</span></div>
+                  <div class="brief-mini-stat s-unclear"><strong>3</strong><span>Unclear</span></div>
+                  <div class="brief-mini-stat s-missing"><strong>3</strong><span>Missing</span></div>
+                </div>
+                <div class="brief-mini-check">
+                  <span class="brief-mini-box" aria-hidden="true"></span>
+                  <span>5 prioritized client questions ready</span>
+                </div>
+                <div class="brief-mini-check">
+                  <span class="brief-mini-box" aria-hidden="true"></span>
+                  <span>Editable checklist &amp; PDF export</span>
+                </div>
+              </article>
+            </div>
+
+            <span class="parallax-caption" aria-hidden="true">Move cursor to inspect layers</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section section-band">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">How it Works</span>
+          <h2 class="section-title">Three calm steps from message to brief.</h2>
+          <p class="section-lead">No complex onboarding or endless spreadsheets. Bring the exact words your client sent and leave with a document both teams can sign off on.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <h3>Paste the raw message</h3>
+            <p>Drop in WhatsApp chats, Slack threads, emails, or discovery notes. Load our one-click example to try the flow right away.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <h3>Review highlighted findings</h3>
+            <p>Inspect the split view: exact client phrases stay highlighted on the left while editable Confirmed, Unclear, and Missing cards appear on the right.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <h3>Export your final brief</h3>
+            <p>Polish deliverables, check off review items, send prioritized client questions, and copy or print a crisp A4 PDF brief.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Analysis Categories -->
+    <section id="categories" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">3 Analysis Categories</span>
+          <h2 class="section-title">Every sentence sorted with evidence.</h2>
+          <p class="section-lead">BRIEFREADY refuses to guess. Every requirement is categorized clearly and tied back to the exact phrase — or flagged when omitted entirely.</p>
+        </div>
+
+        <div class="categories-grid">
+          <article class="category-card cat-confirmed">
+            <span class="badge badge-confirmed">Confirmed</span>
+            <h3>Verified facts you can plan around</h3>
+            <p>Concrete deliverables, platforms, or functional asks that are explicitly stated in the client’s own words without guesswork.</p>
+            <div class="category-example">
+              <span class="category-example-label">Exact source phrase</span>
+              “Build a website” — clear core deliverable ready for scoping.
+            </div>
+          </article>
+
+          <article class="category-card cat-unclear">
+            <span class="badge badge-unclear">Unclear</span>
+            <h3>Vague terms that hide scope creep</h3>
+            <p>Subjective adjectives and relative urgency cues that mean different things to clients, designers, and developers.</p>
+            <div class="category-example">
+              <span class="category-example-label">Exact source phrase</span>
+              “modern”, “quickly”, “simple” — need benchmarks and dates.
+            </div>
+          </article>
+
+          <article class="category-card cat-missing">
+            <span class="badge badge-missing">Missing</span>
+            <h3>Critical details left unsaid</h3>
+            <p>Essential kickoff inputs absent from the message — so you ask the right follow-up questions before committing to a timeline.</p>
+            <div class="category-example">
+              <span class="category-example-label">Gap detected</span>
+              Budget range, target audience, page count, and approval owner.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benefits -->
+    <section id="benefits" class="section section-band-lavender">
+      <div class="container">
+        <div class="benefits-layout">
+          <div>
+            <span class="eyebrow">Why teams use BRIEFREADY</span>
+            <h2 class="section-title">Clearer kickoffs. Fewer late surprises.</h2>
+            <p class="section-lead">Designed for freelancers, product managers, agencies, and hackathon builders who want to ship the right thing on the first pass.</p>
+            <div style="margin-top: 26px;">
+              <a href="analyzer.html" class="btn btn-primary">Try the Analyzer</a>
+            </div>
+          </div>
+
+          <div class="benefits-list">
+            <div class="benefit-item">
+              <span class="benefit-num">01 / ZERO GUESSWORK</span>
+              <h3>Traceable to exact quotes</h3>
+              <p>Every confirmed or unclear note links directly to the client’s original phrasing so discussions stay grounded and objective.</p>
+            </div>
+
+            <div class="benefit-item">
+              <span class="benefit-num">02 / FAST ALIGNMENT</span>
+              <h3>Prioritized client questions</h3>
+              <p>Send concise High, Medium, and Low priority questions instead of overwhelming stakeholders with a 30-item form.</p>
+            </div>
+
+            <div class="benefit-item">
+              <span class="benefit-num">03 / HUMAN-IN-THE-LOOP</span>
+              <h3>Edit every field inline</h3>
+              <p>Reclassify items, refine notes, add deliverables, and tick off your kickoff checklist directly inside the brief.</p>
+            </div>
+
+            <div class="benefit-item">
+              <span class="benefit-num">04 / PRINT &amp; SHARE</span>
+              <h3>Clean PDF &amp; clipboard export</h3>
+              <p>Copy a neatly formatted text brief in one click or export an editorial print stylesheet PDF with zero visual clutter.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-card">
+          <div>
+            <h2>Ready to turn your next messy message into a clean brief?</h2>
+            <p>Jump straight into the analyzer — no setup required, pure browser speed, and crisp PDF export.</p>
+          </div>
+          <a href="analyzer.html" class="btn btn-light btn-lg">Start Analyzing</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand" aria-label="BRIEFREADY home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>BRIEFREADY</span>
+      </a>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="analyzer.html">Analyzer</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="results.html">Results</a>
+        <a href="brief.html">Final Brief</a>
+        <a href="login.html">Demo Login</a>
+      </nav>
+      <p class="footer-copy">Built by Team Yukthi_Minds · CodeOfDuty Hackathon Round 2</p>
+    </div>
+  </footer>
+
+  <script src="parallax.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
