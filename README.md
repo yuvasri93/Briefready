@@ -22,7 +22,7 @@ BriefReady turns messy, ambiguous client messages into structured, citation-back
 - **Editable Final Brief & Checklist:** Builds a structured brief (`title`, `deliverables`, `confirmed`/`unclear`/`missing` sections, editable checklist, and follow-up message) saved in Flask's session (no permanent database storage).
 - **Explicit Demo Mode Auth:** Session-based demo login/logout (`/api/login`, `/api/logout`, `/api/session`) that never stores plaintext passwords.
 
----
+-----
 
 ## Tech Stack
 
@@ -54,7 +54,7 @@ BriefReady turns messy, ambiguous client messages into structured, citation-back
 | `docs/TEST_CASES.md` | **Tharuna P** | Automated + manual QA test matrix |
 | `README.md`, `AI_DISCLOSURE.md` | **Tharuna P** | Setup guide, API contract, PR workflow, and responsible AI disclosure |
 
----
+-----
 
 ## Quick Start / Setup
 
@@ -94,7 +94,7 @@ BriefReady turns messy, ambiguous client messages into structured, citation-back
 | `FLASK_DEBUG` | `false` | Enable Flask debug mode locally |
 | `BRIEFREADY_DEMO_PASSWORD_HASH` | *(unset)* | Optional Werkzeug password hash verified via `check_password_hash` on `/api/login` |
 
----
+-----
 
 ## API Contract
 
@@ -127,7 +127,7 @@ Saves an edited brief in the current Flask session (no permanent DB storage).
 - **`GET /api/session`** — Returns authentication status, `demo_mode`, `user`, `saved_briefs_count`, and compact `saved_briefs` summaries.
 - **`POST /api/logout`** — Clears Flask session and removes session-scoped briefs from memory.
 
----
+-----
 
 ## Running Tests (`pytest`)
 
@@ -147,7 +147,7 @@ python -m pytest tests/test_api.py -v
 
 See [docs/TEST_CASES.md](docs/TEST_CASES.md) for the complete automated + manual QA test matrix.
 
----
+------
 
 ## GitHub PR Workflow
 
