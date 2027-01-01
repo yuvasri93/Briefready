@@ -3,6 +3,12 @@
 **CodeOfDuty Hackathon Round 2**  
 Built by **Team Yukthi_Minds**
 
+## Live Demo
+**[https://briefready-yf9x.onrender.com](https://briefready-yf9x.onrender.com)**
+
+*(Hosted on Render Free Tier — please allow ~30–50 seconds for initial wake-up if the service has been idle.)*
+
+
 BriefReady turns messy, ambiguous client messages into structured, citation-backed project briefs using a **deterministic, pure Python rule-based engine** — with **no external AI APIs**, **no fabricated requirements**, and **session-first privacy**. Unresolved details are always clearly labeled **`"To be confirmed"`**.
 
 ---
