@@ -9,6 +9,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%279%27 fill=%27%23302238%27/%3E%3Crect x=%279%27 y=%278%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23F7DDE5%27 transform=%27rotate(-8 16 16)%27/%3E%3Crect x=%2713%27 y=%2711%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23FFFBFC%27 transform=%27rotate(5 20 19)%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FFFBFC">
+  <script>
+    (function () {
+      try {
+        var saved = window.localStorage.getItem('briefready_theme');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-app" data-page="brief">
@@ -29,17 +43,29 @@
         <a href="brief.html" class="nav-link active" aria-current="page">Final Brief</a>
       </nav>
 
-      <div class="nav-actions">
-        <span class="health-pill" data-api-health>
-          <span class="health-dot" aria-hidden="true"></span>
-          <span data-health-label>Checking API…</span>
-        </span>
-        <a href="analyzer.html" class="btn btn-primary btn-sm">New Analysis</a>
-      </div>
+      <div class="nav-end">
+        <div class="nav-actions">
+          <span class="health-pill" data-api-health>
+            <span class="health-dot" aria-hidden="true"></span>
+            <span data-health-label>Checking API…</span>
+          </span>
+          <a href="analyzer.html" class="btn btn-primary btn-sm">New Analysis</a>
+        </div>
 
-      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
-        <span></span><span></span><span></span>
-      </button>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -129,11 +155,12 @@
             <h2 id="sec-deliverables">Deliverables</h2>
           </div>
           <div id="brief-deliverables" class="deliverables-grid"></div>
-          <form id="add-deliverable-form" class="inline-add-form no-print">
+          <form id="add-deliverable-form" class="inline-add-form no-print" novalidate>
             <label for="add-deliverable-input" class="sr-only">Add deliverable</label>
-            <input id="add-deliverable-input" type="text" class="input" placeholder="Add a deliverable (e.g. Responsive landing page prototype)…">
+            <input id="add-deliverable-input" type="text" class="input" placeholder="Add a deliverable (e.g. Responsive landing page prototype)…" aria-describedby="add-deliverable-error">
             <button type="submit" class="btn btn-soft">Add</button>
           </form>
+          <span id="add-deliverable-error" class="field-error add-inline-error no-print" aria-live="polite"></span>
         </section>
 
         <!-- Confirmed / Unclear / Missing Requirements -->
@@ -152,11 +179,12 @@
             <span id="checklist-progress" class="checklist-progress">0 / 0 completed</span>
           </div>
           <ul id="brief-checklist" class="checklist-list"></ul>
-          <form id="add-checklist-form" class="inline-add-form no-print">
+          <form id="add-checklist-form" class="inline-add-form no-print" novalidate>
             <label for="add-checklist-input" class="sr-only">Add checklist item</label>
-            <input id="add-checklist-input" type="text" class="input" placeholder="Add a new checklist action item…">
+            <input id="add-checklist-input" type="text" class="input" placeholder="Add a new checklist action item…" aria-describedby="add-checklist-error">
             <button type="submit" class="btn btn-soft">Add Task</button>
           </form>
+          <span id="add-checklist-error" class="field-error add-inline-error no-print" aria-live="polite"></span>
         </section>
 
         <!-- Prioritised Client Questions -->
@@ -166,7 +194,7 @@
             <button type="button" id="copy-questions-btn" class="btn btn-ghost btn-sm no-print">Copy All Questions</button>
           </div>
           <div id="brief-questions" class="questions-list"></div>
-          <form id="add-question-form" class="inline-add-form no-print">
+          <form id="add-question-form" class="inline-add-form no-print" novalidate>
             <label for="add-question-priority" class="sr-only">Priority</label>
             <select id="add-question-priority" class="select" style="max-width: 132px;">
               <option value="high">High</option>
@@ -174,9 +202,10 @@
               <option value="low">Low</option>
             </select>
             <label for="add-question-input" class="sr-only">Add client question</label>
-            <input id="add-question-input" type="text" class="input" placeholder="Add a question to send to the client…">
+            <input id="add-question-input" type="text" class="input" placeholder="Add a question to send to the client…" aria-describedby="add-question-error">
             <button type="submit" class="btn btn-soft">Add Question</button>
           </form>
+          <span id="add-question-error" class="field-error add-inline-error no-print" aria-live="polite"></span>
         </section>
 
         <div class="print-only-meta">

@@ -9,6 +9,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%279%27 fill=%27%23302238%27/%3E%3Crect x=%279%27 y=%278%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23F7DDE5%27 transform=%27rotate(-8 16 16)%27/%3E%3Crect x=%2713%27 y=%2711%27 width=%2714%27 height=%2717%27 rx=%273%27 fill=%27%23FFFBFC%27 transform=%27rotate(5 20 19)%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FFFBFC">
+  <script>
+    (function () {
+      try {
+        var saved = window.localStorage.getItem('briefready_theme');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-app" data-page="results">
@@ -29,14 +43,26 @@
         <a href="brief.html" class="nav-link" data-brief-link>Final Brief</a>
       </nav>
 
-      <div class="nav-actions">
-        <span class="save-status" id="results-save-state">Saved locally</span>
-        <a href="brief.html" class="btn btn-primary btn-sm" data-brief-link>Final Brief →</a>
-      </div>
+      <div class="nav-end">
+        <div class="nav-actions">
+          <span class="save-status" id="results-save-state">Saved locally</span>
+          <a href="brief.html" class="btn btn-primary btn-sm" data-brief-link>Final Brief →</a>
+        </div>
 
-      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
-        <span></span><span></span><span></span>
-      </button>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -148,7 +174,7 @@
 
             <!-- Add New Item -->
             <div class="add-item-panel">
-              <form id="add-req-form" class="add-item-row">
+              <form id="add-req-form" class="add-item-row" novalidate>
                 <label for="add-req-cat" class="sr-only">Category</label>
                 <select id="add-req-cat" class="select">
                   <option value="confirmed">Confirmed</option>
@@ -156,9 +182,10 @@
                   <option value="missing" selected>Missing</option>
                 </select>
                 <label for="add-req-title" class="sr-only">New requirement title</label>
-                <input id="add-req-title" type="text" class="input" placeholder="Add another requirement or gap…">
+                <input id="add-req-title" type="text" class="input" placeholder="Add another requirement or gap…" aria-describedby="add-req-error">
                 <button type="submit" class="btn btn-soft">Add Item</button>
               </form>
+              <span id="add-req-error" class="field-error add-inline-error" aria-live="polite"></span>
             </div>
 
             <div class="results-bottom-cta">

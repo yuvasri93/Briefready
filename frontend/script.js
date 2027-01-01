@@ -10,8 +10,87 @@
   const STORAGE_KEYS = {
     auth: 'briefready_auth_v1',
     history: 'briefready_history_v1',
-    currentId: 'briefready_current_id_v1'
+    currentId: 'briefready_current_id_v1',
+    theme: 'briefready_theme'
   };
+
+  let firstPostCompleted = false;
+
+  /* ------------------------------------------------------------------------
+     Theme Controller (Light / Dark, Persistent + No-Flash Sync)
+     ------------------------------------------------------------------------ */
+  function readSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEYS.theme);
+      return saved === 'dark' || saved === 'light' ? saved : null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function getPreferredTheme() {
+    const saved = readSavedTheme();
+    if (saved) return saved;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  }
+
+  function applyTheme(theme, persist) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.theme, next);
+      } catch (_err) {
+        // Ignore storage errors gracefully
+      }
+    }
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', next === 'dark' ? '#131218' : '#FFFBFC');
+    }
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      const isDark = next === 'dark';
+      const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
+    return next;
+  }
+
+  function initThemeToggle() {
+    const initial = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
+    applyTheme(initial, false);
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleTheme());
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleSystemChange = (e) => {
+        if (!readSavedTheme()) {
+          applyTheme(e.matches ? 'dark' : 'light', false);
+        }
+      };
+      if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', handleSystemChange);
+      } else if (typeof mq.addListener === 'function') {
+        mq.addListener(handleSystemChange);
+      }
+    }
+  }
 
   const EXAMPLE_MESSAGE = 'Build a modern website quickly. Make it simple.';
   const MIN_MESSAGE_LENGTH = 10;
@@ -201,6 +280,16 @@
           )
         : null;
 
+    const titleChildren = [];
+    if (opts.title) {
+      titleChildren.push(document.createTextNode(opts.title));
+      if (opts.statusCode) {
+        titleChildren.push(
+          el('span', { className: 'alert-status-code', text: `HTTP ${opts.statusCode}` })
+        );
+      }
+    }
+
     const alertNode = el(
       'div',
       {
@@ -208,8 +297,13 @@
         role: opts.type === 'error' ? 'alert' : 'status'
       },
       [
+        opts.spinner
+          ? el('div', { className: 'alert-spinner-wrap', 'aria-hidden': 'true' }, [
+              el('span', { className: 'spinner spinner-dark' })
+            ])
+          : null,
         el('div', { className: 'alert-content' }, [
-          opts.title ? el('div', { className: 'alert-title', text: opts.title }) : null,
+          opts.title ? el('div', { className: 'alert-title' }, titleChildren) : null,
           el('p', { text: opts.message || '' }),
           actionsWrap
         ]),
@@ -228,6 +322,101 @@
     );
 
     container.appendChild(alertNode);
+  }
+
+  /* Cold-start & elapsed loading banner for POST API calls */
+  function startApiLoadingBanner(container, actionTitle) {
+    if (!container) return () => {};
+    const startedAt = Date.now();
+    const isColdLikely = !firstPostCompleted;
+    let elapsedNode = null;
+    let msgNode = null;
+
+    function buildBanner(showWakeHint) {
+      container.innerHTML = '';
+      elapsedNode = el('span', { className: 'alert-elapsed', text: '0s' });
+      msgNode = el('p', {
+        text: showWakeHint
+          ? 'First request after idle: Render free-tier wake-up can take up to ~50 seconds. Please keep this tab open.'
+          : 'Waiting for the backend response…'
+      });
+
+      const node = el(
+        'div',
+        {
+          className: 'alert alert-loading',
+          role: 'status',
+          'aria-live': 'polite'
+        },
+        [
+          el('div', { className: 'alert-spinner-wrap', 'aria-hidden': 'true' }, [
+            el('span', { className: 'spinner spinner-dark' })
+          ]),
+          el('div', { className: 'alert-content' }, [
+            el('div', { className: 'alert-title' }, [
+              document.createTextNode(actionTitle),
+              elapsedNode
+            ]),
+            msgNode
+          ])
+        ]
+      );
+      container.appendChild(node);
+    }
+
+    buildBanner(isColdLikely);
+
+    const intervalId = window.setInterval(() => {
+      const secs = Math.floor((Date.now() - startedAt) / 1000);
+      if (elapsedNode) elapsedNode.textContent = `${secs}s`;
+      if (msgNode && !isColdLikely && secs >= 4) {
+        msgNode.textContent =
+          'Taking longer than usual — if this Render free-tier service was idle, wake-up can take up to ~50 seconds.';
+      }
+    }, 1000);
+
+    return function stopLoadingBanner() {
+      window.clearInterval(intervalId);
+    };
+  }
+
+  function formatApiError(err, endpointLabel) {
+    const status = err && err.status;
+    const rawMsg = (err && err.message) || 'An unexpected error occurred.';
+
+    if (status === 400) {
+      return {
+        statusCode: 400,
+        title: `Invalid request (${endpointLabel})`,
+        message: `${rawMsg} Review your input fields and try again.`
+      };
+    }
+    if (status === 404) {
+      return {
+        statusCode: 404,
+        title: `Endpoint not found (${endpointLabel})`,
+        message: `${rawMsg} Verify the backend service is deployed on this origin and retry.`
+      };
+    }
+    if (status === 405) {
+      return {
+        statusCode: 405,
+        title: `Method not allowed (${endpointLabel})`,
+        message: `${rawMsg} The server rejected this HTTP method; check the deployed backend version or proxy config.`
+      };
+    }
+    if (status >= 500) {
+      return {
+        statusCode: status,
+        title: `Server error (${endpointLabel})`,
+        message: `${rawMsg} The Render instance may be restarting or still waking up — wait a few seconds and retry.`
+      };
+    }
+    return {
+      statusCode: null,
+      title: `Could not reach ${endpointLabel}`,
+      message: `${rawMsg} If the Render free-tier server is idle, wake-up can take up to ~50 seconds.`
+    };
   }
 
   /* ------------------------------------------------------------------------
@@ -260,19 +449,24 @@
 
       if (!response.ok) {
         const serverMsg =
-          (data && (data.error || data.message || data.detail)) ||
+          (data && (data.message || data.detail || data.error)) ||
           `Server responded with HTTP ${response.status}.`;
         const err = new Error(serverMsg);
         err.status = response.status;
+        err.errorLabel = data && data.error ? String(data.error) : '';
         err.data = data;
         throw err;
+      }
+
+      if (fetchOpts.method === 'POST') {
+        firstPostCompleted = true;
       }
 
       return data !== null ? data : { raw: rawText };
     } catch (err) {
       if (err.name === 'AbortError') {
         const timeoutErr = new Error(
-          'The request timed out. Please verify the backend server is running and try again.'
+          'The request timed out after waiting for the backend server (Render free-tier wake-up can take up to ~50s).'
         );
         timeoutErr.isNetwork = true;
         throw timeoutErr;
@@ -291,15 +485,17 @@
   }
 
   const API = {
-    health: () => apiRequest('/api/health', { method: 'GET', timeoutMs: 4500 }),
+    health: () => apiRequest('/api/health', { method: 'GET', timeoutMs: 8000 }),
     analyze: (message, title) =>
       apiRequest('/api/analyze', {
         method: 'POST',
+        timeoutMs: 60000,
         body: { message, text: message, title: title || '' }
       }),
     generateQuestions: (analysis) =>
       apiRequest('/api/generate-questions', {
         method: 'POST',
+        timeoutMs: 60000,
         body: {
           message: analysis.originalMessage,
           title: analysis.title,
@@ -312,6 +508,7 @@
     saveBrief: (analysis) =>
       apiRequest('/api/save-brief', {
         method: 'POST',
+        timeoutMs: 60000,
         body: {
           id: analysis.id,
           title: analysis.title,
@@ -859,6 +1056,8 @@
      Shared Navigation, Mobile Drawer, Auth Links & API Health Check
      ------------------------------------------------------------------------ */
   function initSharedChrome() {
+    initThemeToggle();
+
     // Mobile menu toggle
     const toggleBtn = document.querySelector('[data-nav-toggle]');
     const mobileMenu = document.querySelector('[data-mobile-menu]');
@@ -1244,6 +1443,7 @@
       }
       if (len >= MIN_MESSAGE_LENGTH && len <= MAX_MESSAGE_LENGTH) {
         textarea.classList.remove('is-invalid');
+        textarea.removeAttribute('aria-invalid');
         if (fieldError) fieldError.textContent = '';
       }
     }
@@ -1265,36 +1465,44 @@
 
       renderAlert(alertBox, null);
       textarea.classList.remove('is-invalid');
+      textarea.removeAttribute('aria-invalid');
       if (fieldError) fieldError.textContent = '';
 
       if (!message) {
         textarea.classList.add('is-invalid');
+        textarea.setAttribute('aria-invalid', 'true');
         if (fieldError) fieldError.textContent = 'Please paste or type a client message before analyzing.';
         textarea.focus();
         return;
       }
 
       if (message.length < MIN_MESSAGE_LENGTH) {
+        const needed = MIN_MESSAGE_LENGTH - message.length;
         textarea.classList.add('is-invalid');
+        textarea.setAttribute('aria-invalid', 'true');
         if (fieldError) {
-          fieldError.textContent = `Add a bit more context (at least ${MIN_MESSAGE_LENGTH} characters).`;
+          fieldError.textContent = `Add ${needed} more ${needed === 1 ? 'character' : 'characters'} (minimum ${MIN_MESSAGE_LENGTH}) so BRIEFREADY can detect requirements.`;
         }
         textarea.focus();
         return;
       }
 
       if (message.length > MAX_MESSAGE_LENGTH) {
+        const over = message.length - MAX_MESSAGE_LENGTH;
         textarea.classList.add('is-invalid');
+        textarea.setAttribute('aria-invalid', 'true');
         if (fieldError) {
-          fieldError.textContent = `Message exceeds the ${MAX_MESSAGE_LENGTH.toLocaleString()} character limit.`;
+          fieldError.textContent = `Remove ${over.toLocaleString()} ${over === 1 ? 'character' : 'characters'} to stay within the ${MAX_MESSAGE_LENGTH.toLocaleString()} character limit.`;
         }
         textarea.focus();
         return;
       }
 
       setLoading(true);
+      const stopBanner = startApiLoadingBanner(alertBox, 'Analyzing client message…');
       try {
         const apiResult = await API.analyze(message, customTitle);
+        stopBanner();
         const normalized = normalizeAnalysisResponse(apiResult, message, customTitle);
         upsertAnalysis(normalized);
         showToast('Analysis complete! Opening results…', 'success');
@@ -1302,10 +1510,13 @@
           window.location.href = `results.html?id=${encodeURIComponent(normalized.id)}`;
         }, 320);
       } catch (err) {
+        stopBanner();
+        const details = formatApiError(err, '/api/analyze');
         renderAlert(alertBox, {
           type: 'error',
-          title: 'Could not complete analysis via /api/analyze',
-          message: `${err.message} You can retry once the backend server is reachable, or preview this message locally in offline demo mode.`,
+          title: details.title,
+          statusCode: details.statusCode,
+          message: `${details.message} You can retry the API call or preview this message locally in offline demo mode.`,
           actions: [
             {
               label: 'Retry API',
@@ -1325,6 +1536,7 @@
           ]
         });
       } finally {
+        stopBanner();
         setLoading(false);
       }
     }
@@ -1680,12 +1892,26 @@
     });
 
     if (addForm) {
+      const addReqInput = document.getElementById('add-req-title');
+      const addReqError = document.getElementById('add-req-error');
+      if (addReqInput) {
+        addReqInput.addEventListener('input', () => {
+          if (addReqInput.value.trim()) {
+            addReqInput.classList.remove('is-invalid');
+            addReqInput.removeAttribute('aria-invalid');
+            if (addReqError) addReqError.textContent = '';
+          }
+        });
+      }
       addForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const cat = document.getElementById('add-req-cat').value;
-        const textInp = document.getElementById('add-req-title');
+        const textInp = addReqInput;
         const val = textInp.value.trim();
         if (!val) {
+          textInp.classList.add('is-invalid');
+          textInp.setAttribute('aria-invalid', 'true');
+          if (addReqError) addReqError.textContent = 'Enter a requirement title or gap before adding.';
           textInp.focus();
           return;
         }
@@ -1697,6 +1923,9 @@
           quote: ''
         });
         textInp.value = '';
+        textInp.classList.remove('is-invalid');
+        textInp.removeAttribute('aria-invalid');
+        if (addReqError) addReqError.textContent = '';
         persistLocal('Saved locally');
         renderAll();
         showToast('Requirement item added.', 'success');
@@ -1732,13 +1961,16 @@
     }
 
     if (genQBtn) {
-      genQBtn.addEventListener('click', async () => {
+      const origGenLabel = genQBtn.textContent;
+      async function runGenerateQuestions() {
         genQBtn.disabled = true;
-        const origLabel = genQBtn.textContent;
-        genQBtn.textContent = 'Generating…';
-        renderAlert(alertBox, null);
+        genQBtn.innerHTML = '';
+        genQBtn.appendChild(el('span', { className: 'spinner spinner-dark', 'aria-hidden': 'true' }));
+        genQBtn.appendChild(document.createTextNode('Generating…'));
+        const stopBanner = startApiLoadingBanner(alertBox, 'Generating prioritized client questions…');
         try {
           const data = await API.generateQuestions(record);
+          stopBanner();
           const qs = Array.isArray(data.questions)
             ? data.questions
             : Array.isArray(data.client_questions)
@@ -1747,44 +1979,81 @@
           if (qs.length) {
             record.questions = qs.map(normalizeQuestion).filter((q) => q.text);
             persistLocal('Questions updated');
+            renderAlert(alertBox, {
+              type: 'success',
+              title: 'Questions updated',
+              message: `Generated ${record.questions.length} prioritized follow-up questions. Open Final Brief to review or copy them.`
+            });
             showToast(`Generated ${record.questions.length} prioritized questions.`, 'success');
           } else {
+            renderAlert(alertBox, {
+              type: 'warning',
+              title: 'No questions returned',
+              message: 'The API responded cleanly but returned no new questions. Add unclear or missing items and retry.',
+              actions: [
+                { label: 'Retry', className: 'btn-secondary', onClick: () => runGenerateQuestions() }
+              ]
+            });
             showToast('No new questions returned by API.', 'error');
           }
         } catch (err) {
+          stopBanner();
+          const details = formatApiError(err, '/api/generate-questions');
           renderAlert(alertBox, {
             type: 'error',
-            title: 'Could not reach /api/generate-questions',
-            message: err.message
+            title: details.title,
+            statusCode: details.statusCode,
+            message: details.message,
+            actions: [
+              { label: 'Retry', className: 'btn-primary', onClick: () => runGenerateQuestions() }
+            ]
           });
         } finally {
+          stopBanner();
           genQBtn.disabled = false;
-          genQBtn.textContent = origLabel;
+          genQBtn.textContent = origGenLabel;
         }
-      });
+      }
+      genQBtn.addEventListener('click', runGenerateQuestions);
     }
 
     if (saveBtn) {
-      saveBtn.addEventListener('click', async () => {
+      const origSaveLabel = saveBtn.textContent;
+      async function runSaveBrief() {
         saveBtn.disabled = true;
-        const origLabel = saveBtn.textContent;
-        saveBtn.textContent = 'Saving…';
-        renderAlert(alertBox, null);
+        saveBtn.innerHTML = '';
+        saveBtn.appendChild(el('span', { className: 'spinner spinner-dark', 'aria-hidden': 'true' }));
+        saveBtn.appendChild(document.createTextNode('Saving…'));
+        const stopBanner = startApiLoadingBanner(alertBox, 'Saving brief to server…');
         try {
           await API.saveBrief(record);
+          stopBanner();
           persistLocal('Synced with server');
+          renderAlert(alertBox, {
+            type: 'success',
+            title: 'Brief synced',
+            message: 'Your edits were saved to the backend session and stored locally in this browser.'
+          });
           showToast('Brief saved to server.', 'success');
         } catch (err) {
+          stopBanner();
+          const details = formatApiError(err, '/api/save-brief');
           renderAlert(alertBox, {
             type: 'warning',
-            title: 'Saved locally, server sync failed (/api/save-brief)',
-            message: err.message
+            title: `Saved locally · ${details.title}`,
+            statusCode: details.statusCode,
+            message: `${details.message} Your edits remain safe in local storage.`,
+            actions: [
+              { label: 'Retry Save', className: 'btn-primary', onClick: () => runSaveBrief() }
+            ]
           });
         } finally {
+          stopBanner();
           saveBtn.disabled = false;
-          saveBtn.textContent = origLabel;
+          saveBtn.textContent = origSaveLabel;
         }
-      });
+      }
+      saveBtn.addEventListener('click', runSaveBrief);
     }
 
     renderAll();
@@ -2098,14 +2367,50 @@
       autoResize(summaryInput);
     });
 
+    function wireInlineAddValidation(inputId, errorId, message) {
+      const inp = document.getElementById(inputId);
+      const errNode = document.getElementById(errorId);
+      if (inp) {
+        inp.addEventListener('input', () => {
+          if (inp.value.trim()) {
+            inp.classList.remove('is-invalid');
+            inp.removeAttribute('aria-invalid');
+            if (errNode) errNode.textContent = '';
+          }
+        });
+      }
+      return function requireValue() {
+        const val = inp ? inp.value.trim() : '';
+        if (!val) {
+          if (inp) {
+            inp.classList.add('is-invalid');
+            inp.setAttribute('aria-invalid', 'true');
+            inp.focus();
+          }
+          if (errNode) errNode.textContent = message;
+          return null;
+        }
+        if (inp) {
+          inp.classList.remove('is-invalid');
+          inp.removeAttribute('aria-invalid');
+        }
+        if (errNode) errNode.textContent = '';
+        return { inp, val };
+      };
+    }
+
     if (addDelivForm) {
+      const requireDeliv = wireInlineAddValidation(
+        'add-deliverable-input',
+        'add-deliverable-error',
+        'Enter a deliverable description before adding.'
+      );
       addDelivForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const inp = document.getElementById('add-deliverable-input');
-        const val = inp.value.trim();
-        if (!val) return;
-        record.deliverables.push(val);
-        inp.value = '';
+        const res = requireDeliv();
+        if (!res) return;
+        record.deliverables.push(res.val);
+        res.inp.value = '';
         persist();
         renderDeliverables();
         showToast('Deliverable added.', 'success');
@@ -2113,13 +2418,17 @@
     }
 
     if (addCheckForm) {
+      const requireCheck = wireInlineAddValidation(
+        'add-checklist-input',
+        'add-checklist-error',
+        'Enter a checklist action item before adding.'
+      );
       addCheckForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const inp = document.getElementById('add-checklist-input');
-        const val = inp.value.trim();
-        if (!val) return;
-        record.checklist.push({ id: uid('ck'), text: val, done: false });
-        inp.value = '';
+        const res = requireCheck();
+        if (!res) return;
+        record.checklist.push({ id: uid('ck'), text: res.val, done: false });
+        res.inp.value = '';
         persist();
         renderChecklist();
         showToast('Checklist item added.', 'success');
@@ -2127,20 +2436,24 @@
     }
 
     if (addQuestionForm) {
+      const requireQuestion = wireInlineAddValidation(
+        'add-question-input',
+        'add-question-error',
+        'Enter a client question before adding.'
+      );
       addQuestionForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const prio = document.getElementById('add-question-priority').value;
-        const inp = document.getElementById('add-question-input');
-        const val = inp.value.trim();
-        if (!val) return;
+        const res = requireQuestion();
+        if (!res) return;
         record.questions.push({
           id: uid('q'),
           priority: prio,
           category: 'unclear',
-          text: val,
+          text: res.val,
           reason: 'Added manually during brief preparation.'
         });
-        inp.value = '';
+        res.inp.value = '';
         persist();
         renderQuestions();
         showToast('Client question added.', 'success');
@@ -2167,36 +2480,55 @@
     }
 
     if (saveBtn) {
-      saveBtn.addEventListener('click', async () => {
+      const origSave = saveBtn.textContent;
+      async function runBriefSave() {
         saveBtn.disabled = true;
-        const orig = saveBtn.textContent;
-        saveBtn.textContent = 'Saving…';
-        renderAlert(alertBox, null);
+        saveBtn.innerHTML = '';
+        saveBtn.appendChild(el('span', { className: 'spinner spinner-dark', 'aria-hidden': 'true' }));
+        saveBtn.appendChild(document.createTextNode('Saving…'));
+        const stopBanner = startApiLoadingBanner(alertBox, 'Saving final brief to server…');
         try {
           await API.saveBrief(record);
+          stopBanner();
           persist();
+          renderAlert(alertBox, {
+            type: 'success',
+            title: 'Brief saved',
+            message: 'Your final brief was synced with the backend session and saved locally.'
+          });
           showToast('Brief saved to server.', 'success');
         } catch (err) {
+          stopBanner();
+          const details = formatApiError(err, '/api/save-brief');
           renderAlert(alertBox, {
             type: 'warning',
-            title: 'Could not sync to /api/save-brief',
-            message: `${err.message} Your edits remain safely stored in this browser.`
+            title: `Saved locally · ${details.title}`,
+            statusCode: details.statusCode,
+            message: `${details.message} Your edits remain safely stored in this browser.`,
+            actions: [
+              { label: 'Retry Save', className: 'btn-primary', onClick: () => runBriefSave() }
+            ]
           });
         } finally {
+          stopBanner();
           saveBtn.disabled = false;
-          saveBtn.textContent = orig;
+          saveBtn.textContent = origSave;
         }
-      });
+      }
+      saveBtn.addEventListener('click', runBriefSave);
     }
 
     if (regenQBtn) {
-      regenQBtn.addEventListener('click', async () => {
+      const origGen = regenQBtn.textContent;
+      async function runBriefRegenQuestions() {
         regenQBtn.disabled = true;
-        const orig = regenQBtn.textContent;
-        regenQBtn.textContent = 'Generating…';
-        renderAlert(alertBox, null);
+        regenQBtn.innerHTML = '';
+        regenQBtn.appendChild(el('span', { className: 'spinner spinner-dark', 'aria-hidden': 'true' }));
+        regenQBtn.appendChild(document.createTextNode('Generating…'));
+        const stopBanner = startApiLoadingBanner(alertBox, 'Generating prioritized client questions…');
         try {
           const data = await API.generateQuestions(record);
+          stopBanner();
           const qs = Array.isArray(data.questions)
             ? data.questions
             : Array.isArray(data.client_questions)
@@ -2206,21 +2538,42 @@
             record.questions = qs.map(normalizeQuestion).filter((q) => q.text);
             persist();
             renderQuestions();
+            renderAlert(alertBox, {
+              type: 'success',
+              title: 'Questions updated',
+              message: `Regenerated ${record.questions.length} prioritized questions for your client.`
+            });
             showToast('Client questions regenerated!', 'success');
           } else {
+            renderAlert(alertBox, {
+              type: 'warning',
+              title: 'No questions returned',
+              message: 'The API responded cleanly but returned no questions. Try adding unclear/missing items first.',
+              actions: [
+                { label: 'Retry', className: 'btn-secondary', onClick: () => runBriefRegenQuestions() }
+              ]
+            });
             showToast('API returned no questions.', 'error');
           }
         } catch (err) {
+          stopBanner();
+          const details = formatApiError(err, '/api/generate-questions');
           renderAlert(alertBox, {
             type: 'error',
-            title: 'Could not reach /api/generate-questions',
-            message: err.message
+            title: details.title,
+            statusCode: details.statusCode,
+            message: details.message,
+            actions: [
+              { label: 'Retry', className: 'btn-primary', onClick: () => runBriefRegenQuestions() }
+            ]
           });
         } finally {
+          stopBanner();
           regenQBtn.disabled = false;
-          regenQBtn.textContent = orig;
+          regenQBtn.textContent = origGen;
         }
-      });
+      }
+      regenQBtn.addEventListener('click', runBriefRegenQuestions);
     }
 
     renderMeta();
@@ -2258,6 +2611,9 @@
     copyText,
     getAuth,
     getHistory,
-    getCurrentAnalysis
+    getCurrentAnalysis,
+    getTheme: () => document.documentElement.getAttribute('data-theme') || getPreferredTheme(),
+    setTheme: (theme) => applyTheme(theme, true),
+    toggleTheme
   };
 })();
