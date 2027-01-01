@@ -12,6 +12,10 @@ Built by **Team Yukthi_Minds**
 BriefReady turns messy, ambiguous client messages into structured, citation-backed project briefs using a **deterministic, pure Python rule-based engine** — with **no external AI APIs**, **no fabricated requirements**, and **session-first privacy**. Unresolved details are always clearly labeled **`"To be confirmed"`**.
 
 ---
+### Team Roles
+- **Yuvasri A** (`yuvasri93`) — Team Lead, Backend & Core Logic (`app.py`, `backend/`, deployment)
+- **Samvarthika C** (`samvarthika710`) — Frontend & UI/UX (`frontend/`, theme toggle, client-side workflows)
+- **Tharuna P** (`tharunapalanisamy21-png`) — QA, Testing & Documentation (`tests/`, `docs/TEST_CASES.md`, `AI_DISCLOSURE.md`)
 
 ## Key Features
 
